@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Глубина — 2D добыча и развитие</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="wrap">
+    <div id="stage">
+      <canvas id="c"></canvas>
+      
+      <div id="hud">
+        <div class="stat-row">
+          <div class="stat-label"><span>❤️ Здоровье</span><b><span id="uiHp">100 / 100</span></b></div>
+          <div class="progress-bg"><div class="progress-fill hp-fill" id="uiHpBar" style="width: 100%;"></div></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-label"><span>⛏️ Глубина</span><b><span id="uiDepth">0</span> м</b></div>
+          <div class="progress-bg"><div class="progress-fill depth-fill" id="uiDepthBar" style="width: 0%;"></div></div>
+        </div>
+        <div class="stat-row" style="margin-top: 4px;">
+          <div class="stat-label"><span>📍 Координаты</span><b><span id="uiCoords">0, 0</span></b></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-label"><span>🌍 Мир</span><b><span id="uiWorld">Земля</span></b></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-label"><span>💰 Деньги</span><b><span id="uiMoney">0</span> Бун</b></div>
+        </div>
+        <div class="stat-row">
+          <div class="stat-label"><span>🎒 Рюкзак</span><b><span id="uiBag">0/20</span></b></div>
+          <div class="progress-bg"><div class="progress-fill bag-fill" id="uiBagBar" style="width: 0%;"></div></div>
+        </div>
+        <div class="stat-row" id="airRow" style="display:none;">
+          <div class="stat-label"><span>🫧 Воздух</span><b><span id="uiAir">20 / 20</span></b></div>
+          <div class="progress-bg"><div class="progress-fill air-fill" id="uiAirBar" style="width: 100%;"></div></div>
+        </div>
+        <div class="stat-row" id="pingRow" style="display:none; margin-top: 4px;">
+          <div class="stat-label"><span>📶 Пинг</span><b><span id="uiPing">0</span> мс</b></div>
+        </div>
+      </div>
+
+      <div id="chat">
+        <div id="chatHeader">
+          <span>💬 Чат</span>
+          <button id="chatToggleBtn" type="button" title="Скрыть чат">—</button>
+        </div>
+        <div id="chatLog"></div>
+        <input id="chatInput" type="text" placeholder="Enter — отправить, Esc — закрыть" maxlength="120" autocomplete="off">
+      </div>
+    </div>
+
+    <aside id="ui">
+      <div class="title">ГЛУБИНА</div>
+
+      <div id="playerList" style="display:none; margin-bottom:10px;">
+        <div class="sub" style="margin-top:0">Игроки онлайн</div>
+        <div id="playerListContent" style="font-size:12px; color:#e8e8f0; background:#1a1a24; border-radius:8px; padding:8px; border: 1px solid #24242f;"></div>
+      </div>
+
+      <div class="inv" id="uiInv"></div>
+      
+      <div class="sub">Активные артефакты</div>
+      <div id="artifactList" style="font-size:12px; margin-bottom:10px; color: #ffd23f;"></div>
+
+      <button class="sell" id="btnSell" type="button">
+        💰 Продать всё <span class="key">E</span>
+      </button>
+
+      <button class="craft-open" id="btnCraft" type="button" style="margin-bottom:8px;">🔨 Открыть крафты</button>
+      <button class="craft-open" id="btnOpenInv" style="background:#2563eb; margin-bottom:8px;">🎒 Инвентарь <span class="key">Q</span></button>
+      <button class="craft-open" id="btnOpenIndex" style="background:#059669; margin-bottom:8px;">📖 Справочник <span class="key">I</span></button>
+      
+      <div class="sub">Мастерская</div>
+      <div class="drill-status" id="drillStatus"></div>
+
+      <div class="sub">Улучшения</div>
+      <div id="shop"></div>
+
+      <div class="sub">Сохранения</div>
+      <div id="saveSlots"></div>
+
+      <button id="btnRestart" type="button" class="ghost" style="margin-bottom: 20px;">🔄 Новая шахта</button>
+      
+      <div class="sub" style="margin-top: 10px;">Мультиплеер (LAN)</div>
+      <div style="font-size: 11px; color: #8b8ba5; text-align: center; margin-bottom: 20px; line-height: 1.6;">
+        Ваш IP: <b id="uiMyIp" style="color: #10b981; font-size: 13px;">Загрузка...</b><br>
+        Порт: <b style="color: #7fe3ff; font-size: 13px;">8080</b>
+      </div>
+
+      <button id="btnMusic" class="ghost" type="button" style="margin-top: 0; margin-bottom: 10px;">🎵 Музыка: Вкл</button>
+      <button id="btnSettings" class="ghost" type="button" style="margin-top: 0; margin-bottom: 10px;">⚙️ Настройки</button>
+      <button id="btnAccount" class="ghost" type="button" style="margin-top: 0; margin-bottom: 10px;">☁️ Аккаунт</button>
+      <button id="btnMainMenu" class="ghost" type="button" style="margin-top: 0; margin-bottom: 10px; color: #ff8c42; border-color: #ff8c42;">🚪 Главное меню</button>
+
+      <div class="sub" style="margin-top: 20px;">Управление</div>
+      <div class="legend" style="font-size: 11.5px; color: #8b8ba5; line-height: 1.9; text-align: left; padding: 0 10px 20px;">
+        <div><span class="key">W A S D</span> / <span class="key">↑←↓→</span> — ходить и копать</div>
+        <div><span class="key">ЛКМ</span> — авто-копание / атака</div>
+        <div><span class="key">Пробел</span> — удар / копать / алтарь / храм</div>
+        <div><span class="key">Q</span> — инвентарь | <span class="key">I</span> — справочник</div>
+        <div><span class="key">E</span> — продать | <span class="key">R</span> — новая шахта</div>
+        <div><span class="key">Enter/T</span> — чат</div>
+        <div><span class="key">1-5</span> — купить улучшение</div>
+        <div><span class="key">Y/U/H</span>+<span class="key">1-4</span> — поставить/вкл/заправить бур</div>
+        <div><span class="key">F</span> — поставить факел</div>
+      </div>
+    </aside>
+  </div>
+
+  <audio id="bgMusic" src="audio/bgm.mp3" loop></audio>
+
+  <!-- ================= МОДАЛЬНЫЕ ОКНА ================= -->
+
+  <div class="modal-overlay" id="settingsModal">
+    <div class="modal" style="width: 350px;">
+      <div class="modal-head"><span>⚙️ Настройки</span><button class="modal-close" id="settingsClose" type="button">✕</button></div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 15px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 14px; font-weight: bold;">🎵 Громкость музыки</span>
+          <input type="range" id="bgmVolume" min="0" max="1" step="0.05" style="width: 140px;">
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span style="font-size: 14px; font-weight: bold;">🔊 Громкость звуков</span>
+          <input type="range" id="sfxVolume" min="0" max="1" step="0.05" style="width: 140px;">
+        </div>
+        <div style="border-top: 1px solid #333; margin: 5px 0;"></div>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <span style="font-size: 12px; color: #8b8ba5;">Своя музыка (MP3):</span>
+          <input type="file" id="bgmUpload" accept="audio/*" style="font-size: 12px; color: #fff;">
+          <button id="btnResetMusic" style="background:#a02c2c; padding: 8px; font-size: 12px;">Сбросить музыку</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="accountModal">
+    <div class="modal" style="width: 350px;">
+      <div class="modal-head"><span>☁️ Аккаунт</span><button class="modal-close" id="accClose" type="button">✕</button></div>
+      <div class="modal-body">
+        <div id="accStep1">
+          <div style="font-size: 13px; color: #8b8ba5; margin-bottom: 10px;">Введите email для входа или регистрации:</div>
+          <input type="email" id="accEmail" placeholder="you@example.com" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #333; background: #1a1a24; color: #fff; margin-bottom: 10px;">
+          <button id="btnSendCode" style="background: #2563eb; width: 100%; padding: 10px;">Отправить код</button>
+        </div>
+        <div id="accStep2" style="display: none;">
+          <div style="font-size: 13px; color: #8b8ba5; margin-bottom: 10px;">Введите 6-значный код из письма:</div>
+          <input type="text" id="accCode" placeholder="123456" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #333; background: #1a1a24; color: #fff; margin-bottom: 10px; text-align: center; font-size: 18px; letter-spacing: 4px;">
+          <button id="btnVerifyCode" style="background: #10b981; width: 100%; padding: 10px;">Войти</button>
+        </div>
+        <div id="accLoggedIn" style="display: none;">
+          <div style="font-size: 14px; color: #fff; margin-bottom: 15px; text-align: center;">Вы вошли как: <br><b id="accUserEmail" style="color: #10b981;"></b></div>
+          <button id="btnCloudUpload" style="background: #8b5cf6; width: 100%; padding: 10px; margin-bottom: 10px;">☁️ Сохранить в облако</button>
+          <button id="btnCloudDownload" style="background: #2563eb; width: 100%; padding: 10px; margin-bottom: 10px;">📥 Загрузить из облака</button>
+          <button id="btnLogout" style="background: #a02c2c; width: 100%; padding: 10px;">Выйти</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="inventoryModal">
+    <div class="modal inventory-modal">
+      <div class="modal-head"><span>🎒 Инвентарь и Экипировка</span><button class="modal-close" id="invClose" type="button">✕</button></div>
+      <div class="modal-body inventory-body">
+        <div class="inv-left">
+          <div class="sub" style="margin-top:0">Экипировка</div>
+          <div class="equip-grid" id="invEquipSlots"></div>
+        </div>
+        <div class="inv-right">
+          <div class="sub" style="margin-top:0">Собранная броня</div>
+          <div class="inv-list" id="invArmorList"></div>
+          <div class="sub">Найденные артефакты</div>
+          <div class="inv-list" id="invArtList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="indexModal">
+    <div class="modal index-modal">
+      <div class="modal-head"><span>📖 Справочник</span><button class="modal-close" id="indexClose" type="button">✕</button></div>
+      <div class="modal-body">
+        <div class="sub" style="margin-top:0">Реестр руд</div>
+        <table class="index-table">
+          <thead><tr><th>Название</th><th>Цена (Бун)</th><th>Кирка (ур.)</th></tr></thead>
+          <tbody id="oreIndexList"></tbody>
+        </table>
+        <div class="sub">Бестиарий (Крабы)</div>
+        <table class="index-table">
+          <thead><tr><th>Название</th><th>Здоровье</th><th>Урон</th><th>Дроп</th></tr></thead>
+          <tbody id="mobIndexList"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="craftModal">
+    <div class="modal">
+      <div class="modal-head"><span>🔨 Мастерская</span><button class="modal-close" id="craftClose" type="button">✕</button></div>
+      <div class="craft-tabs" id="craftTabs">
+        <button class="craft-tab active" data-cat="resources" type="button">⚙️ Ресурсы</button>
+        <button class="craft-tab" data-cat="drills" type="button">🛠️ Буры</button>
+        <button class="craft-tab" data-cat="armor" type="button">🛡️ Броня</button>
+        <button class="craft-tab" data-cat="rocket" type="button">🚀 Космос</button>
+      </div>
+      <div class="modal-body" id="craftList"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="passwordModal">
+    <div class="modal" style="width: 320px;">
+      <div class="modal-head"><span>🛠️ Доступ к читам</span><button class="modal-close" id="passClose" type="button">✕</button></div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 10px;">
+        <input type="password" id="cheatPasswordInput" placeholder="Введите пароль" style="padding: 12px; border-radius: 6px; border: 1px solid #333; background: #1a1a24; color: #fff; outline: none; font-size: 14px; text-align: center;">
+        <button id="btnSubmitPassword" style="background: #8b5cf6; padding: 12px;">Подтвердить</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="cheatModal">
+    <div class="modal">
+      <div class="modal-head"><span>🛠️ Читы</span><button class="modal-close" id="cheatClose" type="button">✕</button></div>
+      <div class="modal-body">
+        <button id="btnCheatMoney" style="background:#8b5cf6; margin-bottom: 10px;">💰 +999999 Бун</button>
+        <button id="btnCheatSpeed" style="background:#8b5cf6; margin-bottom: 10px;">⚡ Скорость (x+1)</button>
+        <button id="btnCheatResetSpeed" style="background:#8b5cf6; margin-bottom: 10px;">⏹️ Сброс скорости</button>
+        <button id="btnCheatUnlock" style="background:#8b5cf6; margin-bottom: 10px;">🔓 Все улучшения</button>
+        <button id="btnCheatGod" style="background:#eab308; margin-bottom: 10px;">🛡️ Бессмертие</button>
+        <button id="btnCheatTeleport" style="background:#3b82f6; margin-bottom: 10px;">🌀 Телепорт в данж</button>
+        <button id="btnCheatRocket" style="background:#dc2626; margin-bottom: 10px; font-weight:800;">🚀 Готовая ракета</button>
+        <button id="btnCheatClear" style="background:#a02c2c;">💀 Очистить рюкзак</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ГЛАВНОЕ МЕНЮ ================= -->
+  
+  <div class="main-menu-overlay" id="mainMenu">
+    <canvas id="menuBgCanvas"></canvas>
+    
+    <div class="menu-content">
+      <div class="menu-header">
+        <h1 class="game-logo">ГЛУБИНА</h1>
+        <button class="btn-primary create-btn" id="btnCreateWorld">➕ Создать новый мир</button>
+      </div>
+
+      <div class="world-list-container">
+        <div class="world-list" id="worldListGrid">
+          <!-- Карточки миров будут генерироваться через JS -->
+        </div>
+      </div>
+
+      <div class="menu-footer">
+        <button class="btn-secondary" id="btnMenuSettings">⚙️ Настройки</button>
+        <button class="btn-secondary" id="btnMenuAccount">☁️ Аккаунт</button>
+        <div class="net-info">
+          LAN IP: <span id="uiMyIpMenu">...</span> | Порт: 8080
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка создания мира -->
+  <div class="modal-overlay" id="createWorldModal">
+    <div class="modal" style="width: 400px;">
+      <div class="modal-head"><span>🌍 Новый мир</span><button class="modal-close" id="createWorldClose" type="button">✕</button></div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 15px;">
+        <div>
+          <label style="font-size: 12px; color: #8b8ba5; margin-bottom: 4px; display: block;">Название мира</label>
+          <input type="text" id="newWorldName" placeholder="Моя шахта" value="Новый мир" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #333; background: #1a1a24; color: #fff;">
+        </div>
+        <div>
+          <label style="font-size: 12px; color: #8b8ba5; margin-bottom: 4px; display: block;">Размер шахты (ширина)</label>
+          <select id="newWorldWidth" style="width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #333; background: #1a1a24; color: #fff;">
+            <option value="100">🪨 Малая (100 блоков)</option>
+            <option value="300" selected>⛏️ Средняя (300 блоков)</option>
+            <option value="600">🏔️ Большая (600 блоков)</option>
+            <option value="1200">🌍 Огромная (1200 блоков)</option>
+          </select>
+        </div>
+        <button class="btn-primary" id="btnConfirmCreateWorld" style="margin-top: 10px; padding: 14px; font-size: 16px;">Создать и играть</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="msg" id="msg"></div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+{
+  "name": "cave-game",
+  "version": "1.0.0",
+  "description": "Глубина — 2D добыча и развитие",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win --x64",
+    "build:portable": "electron-builder --win portable"
+  },
+  "author": "Ты",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "dependencies": {
+    "ws": "^8.22.0"
+  },
+  "build": {
+    "appId": "com.example.cavegame",
+    "productName": "Глубина",
+    "files": [
+      "electron-main.js",
+      "server-config.cjs",
+      "preload.js",
+      "index.html",
+      "css/**/*",
+      "js/**/*",
+      "img/**/*"
+    ],
+    "directories": { "output": "dist" },
+    "win": {
+      "target": ["nsis", "portable"],
+      "verifyUpdateCodeSignature": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Глубина"
+    }
+  },
+  "allowScripts": {
+    "electron@30.5.1": true
+  }
+}

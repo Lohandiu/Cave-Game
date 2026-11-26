@@ -1,0 +1,20 @@
+{
+  "version": "1.0.0",
+  "configurations": [
+    {
+      "type": "chrome",
+      "request": "launch",
+      "name": "Запустить в Chrome (Live Server :5500)",
+      "url": "http://127.0.0.1:5500/index.html",
+      "webRoot": "${workspaceFolder}",
+      "sourceMaps": false
+    },
+    {
+      "type": "msedge",
+      "request": "launch",
+      "name": "Запустить в Edge (Live Server :5500)",
+      "url": "http://127.0.0.1:5500/index.html",
+      "webRoot": "${workspaceFolder}"
+    }
+  ]
+}
